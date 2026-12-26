@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMARTSTOCK | Mutendi High School</title>
+<style>
+:root{--blue:#123b70;--light:#eef3fa;--green:#168653}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#24334a}
+header{background:var(--blue);color:white;padding:22px 18px}
+header h1{margin:0;font-size:25px;letter-spacing:1px}
+header p{margin:7px 0 0;color:#d7e5f7;font-size:13px}
+nav{display:flex;gap:7px;overflow-x:auto;background:white;padding:12px;position:sticky;top:0;z-index:2;box-shadow:0 2px 8px #0001}
+nav button{border:0;background:#eaf0f8;padding:11px 14px;border-radius:7px;white-space:nowrap;color:#123b70;font-weight:bold}
+nav button.active{background:var(--blue);color:white}
+main{max-width:1100px;margin:auto;padding:18px}
+.page{display:none}
+.page.active{display:block}
+h2{color:var(--blue);font-size:21px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:18px 0}
+.card{background:white;padding:17px;border-radius:12px;box-shadow:0 2px 9px #0000000b}
+.card small{color:#64748b}
+.card strong{display:block;font-size:25px;margin-top:9px;color:var(--blue)}
+.panel{background:white;padding:17px;border-radius:12px;margin:15px 0;box-shadow:0 2px 9px #0000000b}
+input,select{width:100%;padding:12px;margin:6px 0 13px;border:1px solid #cbd5e1;border-radius:7px;font-size:15px}
+label{font-size:13px;font-weight:bold}
+.btn{background:var(--blue);color:white;border:0;border-radius:7px;padding:12px 17px;font-weight:bold;cursor:pointer}
+.btn.green{background:var(--green)}
+.btn.red{background:#c0392b}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:550px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e5eaf1;font-size:13px}
+th{background:#edf3fa;color:var(--blue)}
+.low{color:#c0392b;font-weight:bold}
+.good{color:var(--green);font-weight:bold}
+.notice{background:#fff4dc;color:#805b12;padding:12px;border-radius:8px;margin:10px 0}
+footer{text-align:center;padding:25px;color:#718096;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+<h1>SMARTSTOCK</h1>
+<p>Smart Inventory Management System</p>
+<p>MUTENDI HIGH SCHOOL | TUCK-SHOP</p>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+<button onclick="showPage('inventory',this)">Inventory</button>
+<button onclick="showPage('sales',this)">Sales</button>
+<button onclick="showPage('purchases',this)">Purchases</button>
+<button onclick="showPage('reports',this)">Reports</button>
+</nav>
+
+<main>
+<section id="dashboard" class="page active">
+<h2>Dashboard Overview</h2>
+<p>Welcome to SMARTSTOCK. Monitor tuck-shop operations and stock levels.</p>
+<div class="cards">
+<div class="card"><small>Total Products</small><strong id="totalProducts">0</strong></div>
+<div class="card"><small>Total Stock Units</small><strong id="totalUnits">0</strong></div>
+<div class="card"><small>Low Stock Items</small><strong id="lowCount">0</strong></div>
+<div class="card"><small>Sales Recorded</small><strong id="totalSales">0</strong></div>
+</div>
+<div class="panel">
+<h3>Stock Alerts</h3>
+<div id="alerts">No stock alerts.</div>
+</div>
+<div class="panel">
+<h3>Purpose of SMARTSTOCK</h3>
+<p>SMARTSTOCK aims to improve stock control, reduce stock shortages, minimise wastage, improve record keeping and support informed business decisions at Mutendi High School tuck-shop.</p>
+</div>
+</section>
+
+<section id="inventory" class="page">
+<h2>Inventory Management</h2>
+<div class="panel">
+<h3>Add New Product</h3>
+<form id="productForm">
+<label>Product name</label>
+<input id="productName" placeholder="e.g. Bread" required>
+<label>Category</label>
+<select id="category">
+<option>Food</option><option>Drinks</option><option>Stationery</option><option>Other</option>
+</select>
+<label>Quantity in stock</label>
+<input id="quantity" type="number" min="0" required>
+<label>Minimum stock level</label>
+<input id="minimum" type="number" min="0" value="5" required>
+<label>Selling price (US$)</label>
+<input id="price" type="number" min="0" step="0.01" required>
+<button class="btn green">Add Product</button>
+</form>
+</div>
+<div class="panel">
+<h3>Available Stock</h3>
+<input id="search" placeholder="Search products..." oninput="render()">
+<div class="tablewrap">
+<table>
+<thead><tr><th>Product</th><th>Category</th><th>Quantity</th><th>Minimum</th><th>Price</th><th>Status</th></tr></thead>
+<tbody id="stockTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="sales" class="page">
+<h2>Sales Management</h2>
+<div class="panel">
+<h3>Record a Sale</h3>
+<form id="saleForm">
+<label>Select product</label>
+<select id="saleProduct" required></select>
+<label>Quantity sold</label>
+<input id="saleQuantity" type="number" min="1" required>
+<button class="btn green">Record Sale</button>
+</form>
+<p id="saleMessage"></p>
+</div>
+<div class="panel">
+<h3>Sales History</h3>
+<div class="tablewrap">
+<table><thead><tr><th>Date</th><th>Product</th><th>Quantity</th><th>Total</th></tr></thead>
+<tbody id="salesTable"></tbody></table>
+</div>
+</div>
+</section>
+
+<section id="purchases" class="page">
+<h2>Purchases and Stock Replenishment</h2>
+<div class="panel">
+<h3>Record New Stock Purchase</h3>
+<form id="purchaseForm">
+<label>Product</label>
+<select id="purchaseProduct" required></select>
+<label>Quantity purchased</label>
+<input id="purchaseQuantity" type="number" min="1" required>
+<button class="btn green">Update Stock</button>
+</form>
+<p id="purchaseMessage"></p>
+</div>
+</section>
+
+<section id="reports" class="page">
+<h2>Business Reports</h2>
+<div class="cards">
+<div class="card"><small>Products in catalogue</small><strong id="reportProducts">0</strong></div>
+<div class="card"><small>Units in stock</small><strong id="reportUnits">0</strong></div>
+<div class="card"><small>Total sales value</small><strong id="reportRevenue">$0.00</strong></div>
+</div>
+<div class="panel">
+<h3>Low Stock Report</h3>
+<div class="tablewrap">
+<table><thead><tr><th>Product</th><th>Quantity</th><th>Minimum level</th></tr></thead>
+<tbody id="reportTable"></tbody></table>
+</div>
+</div>
+<div class="panel">
+<button class="btn" onclick="exportData()">Download Stock Report (CSV)</button>
+</div>
+</section>
+</main>
+
+<footer>
+SMARTSTOCK Inventory System | Mutendi High School<br>
+Business Enterprise Skills School-Based Project
+</footer>
+
+<script>
+let products=JSON.parse(localStorage.getItem('smartProducts')||'[]');
+let sales=JSON.parse(localStorage.getItem('smartSales')||'[]');
+
+function save(){
+localStorage.setItem('smartProducts',JSON.stringify(products));
+localStorage.setItem('smartSales',JSON.stringify(sales));
+render();
+}
+
+function showPage(id,button){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+button.classList.add('active');
+render();
+}
+
+document.getElementById('productForm').addEventListener('submit',e=>{
+e.preventDefault();
+let name=document.getElementById('productName').value.trim();
+if(products.some(p=>p.name.toLowerCase()===name.toLowerCase())){
+alert('This product already exists. Please use the purchase section to increase its stock.');
+return;
+}
+products.push({
+name,category:document.getElementById('category').value,
+qty:Number(document.getElementById('quantity').value),
+min:Number(document.getElementById('minimum').value),
+price:Number(document.getElementById('price').value)
+});
+e.target.reset();
+save();
+alert('Product added successfully!');
+});
+
+document.getElementById('saleForm').addEventListener('submit',e=>{
+e.preventDefault();
+let id=Number(document.getElementById('saleProduct').value);
+let p=products[id];
+let qty=Number(document.getElementById('saleQuantity').value);
+if(!p||qty<1||qty>p.qty){alert('Please check the product and available quantity.');return;}
+p.qty-=qty;
+sales.push({date:new Date().toLocaleDateString(),name:p.name,qty,total:qty*p.price});
+document.getElementById('saleMessage').textContent='Sale recorded successfully.';
+e.target.reset();
+save();
+});
+
+document.getElementById('purchaseForm').addEventListener('submit',e=>{
+e.preventDefault();
+let p=products[Number(document.getElementById('purchaseProduct').value)];
+let qty=Number(document.getElementById('purchaseQuantity').value);
+if(!p||qty<1)return;
+p.qty+=qty;
+document.getElementById('purchaseMessage').textContent='Stock replenished successfully.';
+e.target.reset();
+save();
+});
+
+function render(){
+let total=products.reduce((s,p)=>s+p.qty,0);
+let low=products.filter(p=>p.qty<=p.min);
+let revenue=sales.reduce((s,x)=>s+x.total,0);
+document.getElementById('totalProducts').textContent=products.length;
+document.getElementById('totalUnits').textContent=total;
+document.getElementById('lowCount').textContent=low.length;
+document.getElementById('totalSales').textContent=sales.length;
+document.getElementById('alerts').innerHTML=low.length?low.map(p=>'<div class="notice">'+p.name+' is running low: '+p.qty+' remaining.</div>').join(''):'No stock alerts. Stock levels are satisfactory.';
+document.getElementById('reportProducts').textContent=products.length;
+document.getElementById('reportUnits').textContent=total;
+document.getElementById('reportRevenue').textContent='$'+revenue.toFixed(2);
+
+let search=document.getElementById('search').value.toLowerCase();
+document.getElementById('stockTable').innerHTML=products.map(p=>{
+if(!p.name.toLowerCase().includes(search))return '';
+return '<tr><td>'+safe(p.name)+'</td><td>'+safe(p.category)+'</td><td>'+p.qty+'</td><td>'+p.min+'</td><td>$'+p.price.toFixed(2)+'</td><td class="'+(p.qty<=p.min?'low':'good')+'">'+(p.qty<=p.min?'Low stock':'Available')+'</td></tr>';
+}).join('');
+
+let options=products.map((p,i)=>'<option value="'+i+'">'+safe(p.name)+' ('+p.qty+' available)</option>').join('');
+document.getElementById('saleProduct').innerHTML=options;
+document.getElementById('purchaseProduct').innerHTML=options;
+document.getElementById('salesTable').innerHTML=sales.slice().reverse().map(s=>'<tr><td>'+safe(s.date)+'</td><td>'+safe(s.name)+'</td><td>'+s.qty+'</td><td>$'+s.total.toFixed(2)+'</td></tr>').join('');
+document.getElementById('reportTable').innerHTML=low.map(p=>'<tr><td>'+safe(p.name)+'</td><td>'+p.qty+'</td><td>'+p.min+'</td></tr>').join('')||'<tr><td colspan="3">No low stock items.</td></tr>';
+}
+
+function safe(s){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function exportData(){
+let rows=[['Product','Category','Quantity','Minimum','Selling price'],...products.map(p=>[p.name,p.category,p.qty,p.min,p.price])];
+let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+a.download='SmartStock-Report.csv';
+a.click();
+URL.revokeObjectURL(a.href);
+}
+render();
+</script>
+</body>
+</html>
